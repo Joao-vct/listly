@@ -6,11 +6,13 @@ Aplicativo de organização de listas de compras desenvolvido em **Flutter**, co
 
 O **Listly** foi desenvolvido para facilitar a organização de listas de compras, oferecendo uma interface simples, intuitiva e acessível.
 
-O aplicativo passou por três etapas de desenvolvimento:
+O aplicativo passou por quatro etapas de desenvolvimento:
 
 - **Trabalho 1:** criação da estrutura inicial, interface e funcionalidades básicas das listas.
 - **Trabalho 2:** implementação da autenticação de usuários utilizando Firebase Authentication.
 - **Trabalho 3:** integração com Cloud Firestore e implementação das operações de cadastro, consulta, edição e exclusão de listas.
+
+- **Trabalho 4:** consolidação da versão final, revisão do código, testes de funcionamento e atualização da documentação.
 
 O projeto mantém a mesma identidade visual e evolui a cada etapa, aproveitando as funcionalidades já implementadas.
 
@@ -149,6 +151,12 @@ Apresenta o nome, a descrição e a data de criação da lista selecionada.
 
 O projeto utiliza uma organização que separa modelos, telas e serviços.
 
+### Arquitetura
+
+A aplicação utiliza uma estrutura de modelos, telas e serviços. As telas apresentam a interface e recebem as ações do usuário; os serviços centralizam as operações com Firebase; o modelo `ListaCompra` representa os dados e realiza a conversão entre objetos Dart e documentos do Firestore.
+
+Fluxo dos dados: formulário → tela principal → `ListaService` → Cloud Firestore. A consulta por snapshots alimenta o `StreamBuilder`, que atualiza a interface quando os registros mudam. O `AuthGate` controla o acesso conforme o estado da autenticação.
+
 ### Arquivos principais
 
 - `lib/main.dart`: inicialização do Flutter e Firebase.
@@ -204,6 +212,24 @@ As regras do Firestore restringem o acesso às listas de acordo com o UID do usu
 Dessa forma, uma conta não possui permissão para consultar ou modificar as listas de outra conta por meio das operações protegidas pelo Firestore.
 
 As regras foram configuradas para a estrutura `users/{userId}/listas/{listaId}`.
+
+Regras de segurança utilizadas:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/listas/{listaId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+### Configuração do Firebase
+
+Para utilizar um projeto Firebase próprio, habilite o provedor E-mail/Senha no Authentication, crie um banco Cloud Firestore e publique as regras acima. Com a Firebase CLI e FlutterFire CLI instaladas e autenticadas, execute `flutterfire configure` e selecione as plataformas desejadas. O arquivo `firebase_options.dart` será gerado para o projeto selecionado. Não publique credenciais administrativas ou chaves de serviço.
 
 ## ▶️ Como executar
 
@@ -270,6 +296,10 @@ Foram realizados testes manuais de:
 - Atualização automática da interface.
 - Separação das listas entre usuários diferentes.
 
+### Trabalho 4 — Revisão final (26/11/2026)
+
+Foram repetidos os testes manuais de login, criação, edição e exclusão de listas, persistência após atualizar a página e logout, com funcionamento confirmado no Chrome. A versão final preserva as funcionalidades implementadas nos trabalhos anteriores, sem necessidade de alterações no código Dart.
+
 ### Análise estática
 
 O projeto foi analisado com:
@@ -278,7 +308,7 @@ O projeto foi analisado com:
 flutter analyze
 ```
 
-**Resultado da análise após a implementação do Trabalho 3:**
+**Resultado da análise final do Trabalho 4 (26/11/2026):**
 
 ```text
 No issues found!
@@ -347,7 +377,26 @@ Foram implementados:
 - Regras de segurança do Firestore.
 - Tratamento de estados de carregamento, erro e lista vazia.
 
+### Trabalho 4 — Aplicativo final
+
+Consolidação da versão desenvolvida durante o semestre, com revisão estática do código, testes manuais dos fluxos principais e atualização da documentação. Foram preservados a identidade visual, a autenticação, o CRUD, a persistência e o isolamento dos dados por usuário.
+
 As funcionalidades dos trabalhos anteriores foram preservadas durante a evolução do projeto.
+
+## 📸 Screenshots da versão final
+
+| Login | Criar conta |
+|---|---|
+| ![Login](screenshots/login.png) | ![Criar conta](screenshots/cadastro.png) |
+
+| Minhas listas | Nova lista |
+|---|---|
+| ![Minhas listas](screenshots/listas.png) | ![Nova lista](screenshots/nova_lista.png) |
+
+| Editar lista | Excluir lista |
+|---|---|
+| ![Editar lista](screenshots/editar_lista.png) | ![Excluir lista](screenshots/excluir_lista.png) |
+
 
 ## 👨‍💻 Autor
 
